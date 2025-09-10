@@ -1,0 +1,433 @@
+{
+	"info": {
+		"_postman_id": "18f6b28a-422d-4725-a9a0-d1d22e9f94f2",
+		"name": "ServeRest - Automação",
+		"description": "Collection de testes automatizados para rotas de usuários com variáveis automáticas e independência de execução.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12520091"
+	},
+	"item": [
+		{
+			"name": "Buscar lista de usuários",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status 200', () => pm.response.to.have.status(200));",
+							"pm.test('Validar propriedades', () => {",
+							"    const body = pm.response.json();",
+							"    pm.expect(body).to.have.property('usuarios');",
+							"    pm.expect(body).to.have.property('quantidade');",
+							"    pm.expect(body.usuarios).to.be.an('array');",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/usuarios",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"usuarios"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Cadastrar usuário",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set('randomEmail', `auto_${Date.now()}@teste.com`);"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status 201', () => pm.response.to.have.status(201));",
+							"pm.test('Validar propriedades', () => {",
+							"    const body = pm.response.json();",
+							"    pm.expect(body).to.have.property('message');",
+							"    pm.expect(body.message).to.equal('Cadastro realizado com sucesso');",
+							"    pm.expect(body).to.have.property('_id');",
+							"    pm.collectionVariables.set('createdUserId', body._id);",
+							"});",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"nome\": \"Usuário Teste\",\n  \"email\": \"{{randomEmail}}\",\n  \"password\": \"{{password}}\",\n  \"administrador\": \"true\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/usuarios",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"usuarios"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Buscar usuário por ID",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"if (!pm.collectionVariables.get('createdUserId')) {",
+							"  const randomEmail = `auto_${Date.now()}@teste.com`;",
+							"  pm.sendRequest({",
+							"    url: pm.collectionVariables.get('baseUrl') + '/usuarios',",
+							"    method: 'POST',",
+							"    header: { 'Content-Type': 'application/json' },",
+							"    body: { mode: 'raw', raw: JSON.stringify({ nome: 'Usuário auto', email: randomEmail, password: pm.collectionVariables.get('password'), administrador: 'true' }) }",
+							"  }, (err, res) => {",
+							"    if (!err) {",
+							"      const body = res.json();",
+							"      pm.collectionVariables.set('createdUserId', body._id);",
+							"      pm.collectionVariables.set('randomEmail', randomEmail);",
+							"    }",
+							"  });",
+							"}"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status 200', () => pm.response.to.have.status(200));",
+							"pm.test('Validar propriedades', () => {",
+							"    const body = pm.response.json();",
+							"    pm.expect(body).to.have.property('nome');",
+							"    pm.expect(body).to.have.property('email');",
+							"    pm.expect(body).to.have.property('password');",
+							"    pm.expect(body).to.have.property('administrador');",
+							"    pm.expect(body).to.have.property('_id');",
+							"})",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/usuarios/{{createdUserId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"usuarios",
+						"{{createdUserId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Editar usuário",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status 200', () => pm.response.to.have.status(200));",
+							"pm.test('Validar propriedades', () => {",
+							"    const body = pm.response.json();",
+							"    pm.expect(body).to.have.property('message');",
+							"    pm.expect(body.message).to.equal('Registro alterado com sucesso');",
+							"})",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"if (!pm.collectionVariables.get('createdUserId') || !pm.collectionVariables.get('randomEmail')) {\r",
+							"  const randomEmail = `auto_${Date.now()}@teste.com`;\r",
+							"  pm.sendRequest({\r",
+							"    url: pm.collectionVariables.get('baseUrl') + '/usuarios',\r",
+							"    method: 'POST',\r",
+							"    header: { 'Content-Type': 'application/json' },\r",
+							"    body: { mode: 'raw', raw: JSON.stringify({ nome: 'Usuário auto', email: randomEmail, password: pm.collectionVariables.get('password'), administrador: 'true' }) }\r",
+							"  }, (err, res) => {\r",
+							"    if (!err) {\r",
+							"      const body = res.json();\r",
+							"      pm.collectionVariables.set('createdUserId', body._id);\r",
+							"      pm.collectionVariables.set('randomEmail', randomEmail);\r",
+							"    }\r",
+							"  });\r",
+							"}"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"nome\": \"Usuário Atualizado\",\n  \"email\": \"{{randomEmail}}\",\n  \"password\": \"654321\",\n  \"administrador\": \"false\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/usuarios/{{createdUserId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"usuarios",
+						"{{createdUserId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Excluir usuário",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status 200', () => pm.response.to.have.status(200))",
+							"pm.test('Validar propriedades', () => {",
+							"    const body = pm.response.json();",
+							"    pm.expect(body).to.have.property('message');",
+							"    pm.expect(body.message).to.equal('Registro excluído com sucesso');",
+							"});",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"\r",
+							"const randomEmail = `auto_${Date.now()}@teste.com`;\r",
+							"pm.sendRequest({\r",
+							"    url: pm.collectionVariables.get('baseUrl') + '/usuarios',\r",
+							"    method: 'POST',\r",
+							"    header: { 'Content-Type': 'application/json' },\r",
+							"    body: { mode: 'raw', raw: JSON.stringify({ nome: 'Usuário auto', email: randomEmail, password: pm.collectionVariables.get('password'), administrador: 'true' }) }\r",
+							"}, (err, res) => {\r",
+							"    if (!err) {\r",
+							"      const body = res.json();\r",
+							"      pm.collectionVariables.set('createdUserId', body._id);\r",
+							"      pm.collectionVariables.set('randomEmail', randomEmail);\r",
+							"    }\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/usuarios/{{createdUserId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"usuarios",
+						"{{createdUserId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Realizar login",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const body = pm.response.json();\r",
+							"pm.test('Status 200', () => pm.response.to.have.status(200))\r",
+							"pm.test('Validar propriedades', () => {\r",
+							"    pm.expect(body).to.have.property('message');\r",
+							"    pm.expect(body).to.have.property('authorization');\r",
+							"    pm.expect(body.message).to.equal('Login realizado com sucesso');\r",
+							"})\r",
+							"pm.test('Registro do jwtToken para autenticação', () => {\r",
+							"    pm.collectionVariables.set(\"jwtToken\", body.authorization);\r",
+							"})\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"\r",
+							"const randomEmail = `auto_${Date.now()}@teste.com`;\r",
+							"pm.sendRequest({\r",
+							"    url: pm.collectionVariables.get('baseUrl') + '/usuarios',\r",
+							"    method: 'POST',\r",
+							"    header: { 'Content-Type': 'application/json' },\r",
+							"    body: { mode: 'raw', raw: JSON.stringify({ nome: 'Usuário auto', email: randomEmail, password: pm.collectionVariables.get('password'), administrador: 'true' }) }\r",
+							"}, (err, res) => {\r",
+							"    if (!err) {\r",
+							"      const body = res.json();\r",
+							"      pm.collectionVariables.set('createdUserId', body._id);\r",
+							"      pm.collectionVariables.set('randomEmail', randomEmail);\r",
+							"    }\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"email\": \"{{randomEmail}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+					"options": {
+						"raw": {
+							"headerFamily": "json",
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/login",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"login"
+					]
+				},
+				"description": "A duração do token retornado em authorization é de 600 segundos (10 minutos). Caso esteja expirado irá receber status code 401 (Unauthorized).\n"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": []
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "createdUserId",
+			"value": "xfNrKrIzoWThhuji"
+		},
+		{
+			"key": "baseUrl",
+			"value": "https://serverest.dev"
+		},
+		{
+			"key": "email",
+			"value": "teste@teste.com"
+		},
+		{
+			"key": "password",
+			"value": "123456"
+		},
+		{
+			"key": "jwtToken",
+			"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImF1dG9fMTc1NzUyNTk0ODIwNEB0ZXN0ZS5jb20iLCJwYXNzd29yZCI6IjEyMzQ1NiIsImlhdCI6MTc1NzUyNjg4NiwiZXhwIjoxNzU3NTI3NDg2fQ.CJniRU4g3_vx7flTHzcOnjw90mtPge9LOghpl9M4WsE"
+		},
+		{
+			"key": "randomEmail",
+			"value": ""
+		}
+	]
+}

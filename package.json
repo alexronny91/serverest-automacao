@@ -1,0 +1,12 @@
+{
+  "name": "postman-automation",
+  "version": "1.0.0",
+  "description": "Automação de testes API ServeRest com Postman/Newman",
+  "scripts": {
+    "test": "newman run ServeRest-Automacao.Newman_collection.json --environment ServeRest-Automacao.Newman_environment.json --reporters cli,html --reporter-html-export reports/report.html"
+  },
+  "devDependencies": {
+    "newman": "^4.6.1",
+    "newman-reporter-html": "^1.0.5"
+  }
+}

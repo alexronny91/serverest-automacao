@@ -1,0 +1,12 @@
+{
+  "id": "serveRest-env",
+  "name": "ServeRest - Environment",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://serverest.dev",
+      "type": "string",
+      "enabled": true
+    }
+  ]
+}

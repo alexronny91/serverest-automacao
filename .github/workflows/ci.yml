@@ -17,8 +17,8 @@ jobs:
         run: npm install -g newman
       - name: Run Postman Tests
         run: |
-          newman run ServeRest-Automacao.postman_collection.json \
-          --environment ServeRest-Automacao.postman_environment.json \
+          newman run ServeRest-Automacao.Newman_collection.json \
+          --environment ServeRest-Automacao.Newman_environment.json \
           --reporters cli,html \
           --reporter-html-export reports/report.html
       - name: Upload Test Report

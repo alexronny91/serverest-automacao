@@ -423,7 +423,7 @@
 		},
 		{
 			"key": "jwtToken",
-			"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImF1dG9fMTc1NzUyNTk0ODIwNEB0ZXN0ZS5jb20iLCJwYXNzd29yZCI6IjEyMzQ1NiIsImlhdCI6MTc1NzUyNjg4NiwiZXhwIjoxNzU3NTI3NDg2fQ.CJniRU4g3_vx7flTHzcOnjw90mtPge9LOghpl9M4WsE"
+			"value": ""
 		},
 		{
 			"key": "randomEmail",
